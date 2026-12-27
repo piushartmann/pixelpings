@@ -3,10 +3,10 @@ use async_icmp::{
     message::echo::{EchoId, EchoSeq, IcmpEchoRequest},
     socket::{IcmpSocket, SocketConfig},
 };
+use rand::seq::SliceRandom;
 use std::fs::File;
 use std::io::BufReader;
 use std::{error, net};
-use rand;
 
 async fn send_ping(ip: net::Ipv6Addr) -> Result<(), Box<dyn error::Error>> {
     let socket = IcmpSocket::<Icmpv6>::new(SocketConfig::default())?;
@@ -80,23 +80,35 @@ fn convert_coord(x: u16) -> u16 {
     value
 }
 
+fn shuffled_pixel_order(pixel_count: usize) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..pixel_count).collect();
+    order.shuffle(&mut rand::rng());
+    order
+}
+
 #[tokio::main]
 async fn main() {
     let image = read_image(760, 690);
     let mut sent = 0usize;
     let mut last_report = std::time::Instant::now();
 
-    let mut i: u64 = 0;
+    let pixel_count = image.w * image.h;
+    let mut pixel_order = shuffled_pixel_order(pixel_count);
+    let mut iteration = 0usize;
 
     loop {
-        //let current_pixel: usize = (rand::random::<u64>() % (image.w * image.h) as u64) as usize;
-        let current_pixel: usize = (i % (image.w * image.h) as u64) as usize;
+        let current_pixel = pixel_order[iteration];
+        iteration += 1;
+        if iteration == pixel_count {
+            iteration = 0;
+            pixel_order.shuffle(&mut rand::rng());
+        }
+
         let pixel_x = current_pixel % image.w;
         let pixel_y = current_pixel / image.w;
         let color = image.array[current_pixel];
 
         if color & 1 != 0 {
-            i += 1;
             continue;
         }
 
@@ -107,8 +119,6 @@ async fn main() {
         )
         .await;
 
-
-        i += 1;
         sent += 1;
 
         let elapsed = last_report.elapsed();
