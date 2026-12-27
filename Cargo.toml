@@ -1,0 +1,10 @@
+[package]
+name = "pixelpings"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-icmp = "0.2.1"
+png = "0.18.1"
+rand = "0.10.5"
+tokio = { version = "1", features = ["full"] }
