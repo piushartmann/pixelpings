@@ -82,7 +82,7 @@ fn convert_coord(x: u16) -> u16 {
 
 #[tokio::main]
 async fn main() {
-    let image = read_image(0, 966);
+    let image = read_image(750, 703);
     let mut sent = 0usize;
     let mut last_report = std::time::Instant::now();
 
