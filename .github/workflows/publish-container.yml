@@ -41,4 +41,5 @@ jobs:
           docker buildx build \
             --file ./images/Containerfile \
             --platform linux/arm64,linux/amd64\
+            --tag ${{ steps.meta.outputs.tags }}
             --push .
