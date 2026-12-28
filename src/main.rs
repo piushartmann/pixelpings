@@ -18,15 +18,10 @@ async fn send_ping(ip: net::Ipv6Addr) -> Result<(), Box<dyn error::Error>> {
 }
 
 fn read_image(x: usize, y: usize) -> Image {
-    // The decoder is a build for reader and can be used to set various decoding options
-    // via `Transformations`. The default output transformation is `Transformations::IDENTITY`.
     let decoder = png::Decoder::new(BufReader::new(File::open("./Mafia-bit.png").unwrap()));
     let mut reader = decoder.read_info().unwrap();
-    // Allocate the output buffer.
     let mut buf = vec![0; reader.output_buffer_size().unwrap()];
-    // Read the next frame. An APNG might contain multiple frames.
     let info = reader.next_frame(&mut buf).unwrap();
-    // Grab the bytes of the image.
     let buffer = &buf[..info.buffer_size()];
     build_image(x, y, info.height as usize, info.width as usize, buffer)
 }
@@ -88,7 +83,7 @@ fn shuffled_pixel_order(pixel_count: usize) -> Vec<usize> {
 
 #[tokio::main]
 async fn main() {
-    let image = read_image(760, 690);
+    let image = read_image(1448, 104);
     let mut sent = 0usize;
     let mut last_report = std::time::Instant::now();
 
