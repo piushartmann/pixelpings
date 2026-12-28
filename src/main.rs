@@ -83,7 +83,7 @@ fn shuffled_pixel_order(pixel_count: usize) -> Vec<usize> {
 
 #[tokio::main]
 async fn main() {
-    let image = read_image(1448, 104);
+    let image = read_image(980, 104);
     let mut sent = 0usize;
     let mut last_report = std::time::Instant::now();
 
